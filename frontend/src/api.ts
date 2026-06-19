@@ -4,11 +4,14 @@ import type { CompareResponse } from "./types";
 // In other setups, override with VITE_API_BASE_URL (e.g. a deployed backend).
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
-export async function compare(prompt: string): Promise<CompareResponse> {
+export async function compare(
+  prompt: string,
+  models: string[],
+): Promise<CompareResponse> {
   const res = await fetch(`${API_BASE}/api/compare`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ prompt, models }),
   });
 
   if (!res.ok) {

@@ -2,16 +2,17 @@ import { useState } from "react";
 
 interface Props {
   loading: boolean;
+  selectionValid: boolean; // 2-4 models currently selected
   onSubmit: (prompt: string) => void;
 }
 
-export default function PromptBox({ loading, onSubmit }: Props) {
+export default function PromptBox({ loading, selectionValid, onSubmit }: Props) {
   const [text, setText] = useState("");
+  const canSubmit = !loading && selectionValid && text.trim().length > 0;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = text.trim();
-    if (trimmed && !loading) onSubmit(trimmed);
+    if (canSubmit) onSubmit(text.trim());
   }
 
   return (
@@ -27,7 +28,7 @@ export default function PromptBox({ loading, onSubmit }: Props) {
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleSubmit(e);
         }}
       />
-      <button type="submit" disabled={loading || !text.trim()}>
+      <button type="submit" disabled={!canSubmit}>
         {loading ? "Comparing…" : "Compare (⌘/Ctrl+↵)"}
       </button>
     </form>

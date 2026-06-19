@@ -1,6 +1,8 @@
 """Pydantic models: API request/response contract and judge output validation."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from .catalog import ALLOWED_SLUGS, MAX_MODELS, MIN_MODELS
 
 
 # ---------- Request ----------
@@ -8,6 +10,17 @@ from pydantic import BaseModel, Field
 
 class CompareRequest(BaseModel):
     prompt: str = Field(..., min_length=1, max_length=20_000)
+    models: list[str] = Field(..., min_length=MIN_MODELS, max_length=MAX_MODELS)
+
+    @field_validator("models")
+    @classmethod
+    def _validate_models(cls, v: list[str]) -> list[str]:
+        if len(set(v)) != len(v):
+            raise ValueError("duplicate models in selection")
+        unknown = sorted(set(v) - ALLOWED_SLUGS)
+        if unknown:
+            raise ValueError(f"unknown model slug(s): {', '.join(unknown)}")
+        return v
 
 
 # ---------- Judge output (structured JSON returned by the LLM-as-judge) ----------

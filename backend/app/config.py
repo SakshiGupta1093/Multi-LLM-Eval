@@ -18,13 +18,9 @@ class Settings(BaseSettings):
     openrouter_app_url: str = Field("http://localhost:5173", alias="OPENROUTER_APP_URL")
     openrouter_app_title: str = Field("Multi-LLM Eval", alias="OPENROUTER_APP_TITLE")
 
-    # Contestant models, fanned out in parallel.
-    model_claude: str = Field("anthropic/claude-sonnet-4.5", alias="MODEL_CLAUDE")
-    model_gpt: str = Field("openai/gpt-4o", alias="MODEL_GPT")
-    model_gemini: str = Field("google/gemini-2.5-pro", alias="MODEL_GEMINI")
-
-    # Judge model.
-    model_judge: str = Field("anthropic/claude-sonnet-4.5", alias="MODEL_JUDGE")
+    # Contestant models are chosen per-request by the client (see app/catalog.py),
+    # not configured here. Only the judge model is fixed by configuration.
+    model_judge: str = Field("anthropic/claude-sonnet-4-5", alias="MODEL_JUDGE")
 
     request_timeout_seconds: float = Field(90.0, alias="REQUEST_TIMEOUT_SECONDS")
     max_tokens: int = Field(1024, alias="MAX_TOKENS")
@@ -36,15 +32,6 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
-
-    @property
-    def contestants(self) -> list[tuple[str, str]]:
-        """(display label, model slug) pairs, in display order."""
-        return [
-            ("Claude", self.model_claude),
-            ("GPT-4", self.model_gpt),
-            ("Gemini", self.model_gemini),
-        ]
 
 
 @lru_cache

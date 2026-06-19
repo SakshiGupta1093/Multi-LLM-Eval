@@ -16,8 +16,9 @@ pip install -r requirements.txt
 cp .env.example .env      # then edit .env and set OPENROUTER_API_KEY
 ```
 
-Get an API key at https://openrouter.ai/keys. Verify the model slugs in `.env`
-against https://openrouter.ai/models — the defaults may drift over time.
+Get an API key at https://openrouter.ai/keys. The selectable contestant models
+live in `app/catalog.py`; only the judge model (`MODEL_JUDGE`) is set in `.env`.
+Verify slugs against https://openrouter.ai/models — they drift over time.
 
 ## Run
 
@@ -31,21 +32,37 @@ uvicorn app.main:app --reload --port 8000
 
 ## API
 
-`POST /api/compare`
+`GET /api/models` — the selectable catalog, judge, and selection limits:
 
 ```json
-{ "prompt": "Explain how a hash map works." }
+{
+  "available": [
+    { "slug": "anthropic/claude-sonnet-4-5", "name": "Claude Sonnet 4.5", "company": "Anthropic" }
+  ],
+  "judge": "anthropic/claude-sonnet-4-5",
+  "min_models": 2,
+  "max_models": 4
+}
 ```
 
-Returns each model's response plus judge scores:
+`POST /api/compare` — `models` must be 2 to 4 slugs from the catalog:
+
+```json
+{
+  "prompt": "Explain how a hash map works.",
+  "models": ["anthropic/claude-sonnet-4-5", "openai/gpt-4o"]
+}
+```
+
+Returns each selected model's response plus judge scores:
 
 ```json
 {
   "prompt": "Explain how a hash map works.",
   "results": [
     {
-      "label": "Claude",
-      "model": "anthropic/claude-sonnet-4.5",
+      "label": "Claude Sonnet 4.5",
+      "model": "anthropic/claude-sonnet-4-5",
       "content": "...",
       "latency_ms": 2143,
       "scores": { "accuracy": 9, "conciseness": 8, "reasoning": 9, "rationale": "..." }
@@ -58,6 +75,8 @@ Returns each model's response plus judge scores:
 ## Design notes
 
 - **One HTTP client** is held for the app lifetime (`lifespan`) for connection reuse.
+- **Contestants are chosen per request** (`models` list), validated against the
+  `app/catalog.py` catalog (2 to 4, no duplicates/unknowns) before any call.
 - **Contestants run concurrently** via `asyncio.gather`; a single model failing
   does not fail the request — its `error` field is populated instead.
 - **The judge** is a separate call (`app/judge.py`) using `response_format:

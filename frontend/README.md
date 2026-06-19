@@ -23,8 +23,10 @@ npm run preview  # serve the production build locally
 
 ## Files
 
-- `src/api.ts` — the single `compare(prompt)` fetch call.
+- `src/api.ts` — the single `compare(prompt, models)` fetch call.
 - `src/types.ts` — TypeScript mirror of the backend Pydantic schemas.
+- `src/models.ts` — selectable model catalog (mirrors backend `catalog.py`).
+- `src/components/ModelSelector.tsx` — checkboxes (2 to 4 models, grouped by company).
 - `src/components/PromptBox.tsx` — input + submit (⌘/Ctrl+Enter).
 - `src/components/ResultCard.tsx` — one model's response + scores.
-- `src/components/ScoreBar.tsx` — a single 1–10 score bar.
+- `src/components/ScoreBar.tsx` — a single 1 to 10 score bar.

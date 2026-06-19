@@ -27,7 +27,8 @@ multi-llm-eval/
 ├── backend/                 FastAPI service
 │   ├── app/
 │   │   ├── main.py          routes + fan-out + judge orchestration
-│   │   ├── config.py        env-driven settings (model slugs, keys, CORS)
+│   │   ├── config.py        env-driven settings (judge model, key, CORS)
+│   │   ├── catalog.py       selectable model catalog + selection limits
 │   │   ├── schemas.py       Pydantic request/response + judge validation
 │   │   ├── openrouter.py    async OpenRouter (OpenAI-compatible) client
 │   │   ├── judge.py         LLM-as-judge call + JSON parsing/validation
@@ -36,10 +37,11 @@ multi-llm-eval/
 │   └── .env.example
 └── frontend/                React + TypeScript (Vite)
     ├── src/
-    │   ├── App.tsx           page + state
+    │   ├── App.tsx           page + state (prompt, model selection)
     │   ├── api.ts            POST /api/compare
     │   ├── types.ts          mirrors backend schemas
-    │   └── components/       PromptBox, ResultCard, ScoreBar
+    │   ├── models.ts         model catalog (mirrors backend catalog.py)
+    │   └── components/       ModelSelector, PromptBox, ResultCard, ScoreBar
     └── package.json
 ```
 
@@ -73,10 +75,13 @@ All knobs live in `backend/.env` (see `backend/.env.example`):
 | Variable | Purpose |
 |---|---|
 | `OPENROUTER_API_KEY` | **Required.** Your OpenRouter key. |
-| `MODEL_CLAUDE` / `MODEL_GPT` / `MODEL_GEMINI` | The three contestant slugs. |
 | `MODEL_JUDGE` | The model that scores the responses. |
 | `MAX_TOKENS`, `REQUEST_TIMEOUT_SECONDS` | Generation limits. |
 | `CORS_ORIGINS` | Allowed frontend origins (for non-proxied setups). |
+
+The **contestant models are chosen in the UI** (checkboxes, 2 to 4 at a time),
+not in `.env`. The selectable list lives in `backend/app/catalog.py` and is
+mirrored in `frontend/src/models.ts`; the backend re-validates every selection.
 
 > **Verify model slugs** against https://openrouter.ai/models — provider slugs
 > change as new versions ship. Every model (including Claude) is called through

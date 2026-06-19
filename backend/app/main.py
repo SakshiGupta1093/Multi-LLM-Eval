@@ -9,6 +9,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .catalog import AVAILABLE_MODELS, MAX_MODELS, MIN_MODELS, MODELS_BY_SLUG
 from .config import Settings, get_settings
 from .judge import JudgeError, judge_responses
 from .openrouter import OpenRouterClient, OpenRouterError
@@ -48,13 +49,13 @@ async def health() -> dict[str, str]:
 
 @app.get("/api/models")
 async def models() -> dict[str, object]:
-    """Expose the configured contestants/judge so the frontend can label things."""
+    """Expose the selectable model catalog, judge, and selection limits."""
     settings: Settings = app.state.settings
     return {
-        "contestants": [
-            {"label": label, "model": slug} for label, slug in settings.contestants
-        ],
+        "available": [m.model_dump() for m in AVAILABLE_MODELS],
         "judge": settings.model_judge,
+        "min_models": MIN_MODELS,
+        "max_models": MAX_MODELS,
     }
 
 
@@ -80,11 +81,14 @@ async def compare(req: CompareRequest) -> CompareResponse:
     settings: Settings = app.state.settings
     client = OpenRouterClient(settings, app.state.http_client)
 
-    # 1. Fan out to all contestants simultaneously.
+    # Map each requested slug to its display name (used as the unique label).
+    contestants = [(MODELS_BY_SLUG[slug].name, slug) for slug in req.models]
+
+    # 1. Fan out to all selected contestants simultaneously.
     results = await asyncio.gather(
         *(
             _call_one(client, label, model, req.prompt)
-            for label, model in settings.contestants
+            for label, model in contestants
         )
     )
 
