@@ -78,7 +78,7 @@ All knobs live in `backend/.env` (see `backend/.env.example`):
 | `MAX_TOKENS`, `REQUEST_TIMEOUT_SECONDS` | Generation limits. |
 | `CORS_ORIGINS` | Allowed frontend origins (for non-proxied setups). |
 
-> **Verify model slugs** against https://openrouter.ai/models — provider slugs
+> **Verify model slugs** against https://openrouter.ai/models - provider slugs
 > change as new versions ship. Every model (including Claude) is called through
 > OpenRouter's OpenAI-compatible endpoint, so swapping a model is a one-line
 > `.env` change.
